@@ -31,6 +31,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
 
     body {
@@ -40,7 +41,7 @@
         radial-gradient(760px 480px at 10% 8%, rgba(230, 190, 115, 0.11), transparent 58%),
         var(--bg);
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .container {
@@ -87,14 +88,16 @@
     }
     .nav-links {
       display: flex;
-      gap: 14px;
-      font-size: 13px;
+      gap: 4px;
+      font-size: 12.5px;
+      flex-shrink: 0;
     }
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
-      padding: 6px 8px;
+      padding: 6px 7px;
       border-radius: 8px;
+      white-space: nowrap;
       transition: color 0.2s, background 0.2s;
     }
     .nav-links a:hover {
@@ -302,34 +305,34 @@
       background: #030508;
       display: block;
     }
+    .work-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(8, 12, 18, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
     .video-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 2;
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(7, 9, 13, 0.78);
+      background: var(--gold-soft);
       border: 1px solid var(--border-gold);
       color: var(--gold);
-      backdrop-filter: blur(8px);
-      pointer-events: none;
+      white-space: nowrap;
     }
     .video-dur {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 2;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(7, 9, 13, 0.75);
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      color: #dbe3ee;
-      pointer-events: none;
+      color: #cfd8e5;
+      white-space: nowrap;
     }
 
     .work-body {
@@ -591,11 +594,11 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">
         <span class="brand-dot"></span>
-        <span>海先生（Terre）· AI 漫剧作品集</span>
+        <span>海先生（Terre）</span>
       </a>
       <nav class="nav-links">
         <a href="#works">精选成片</a>
-        <a href="#storyboard">分镜一致</a>
+        <a href="#storyboard">分镜画廊</a>
         <a href="#workflow">工作流</a>
       </nav>
     </div>
@@ -650,9 +653,11 @@
       <div class="works-grid">
         <!-- Work 1 -->
         <article class="work-card featured" data-category="drama">
-          <div class="video-shell">
+          <div class="work-meta-bar">
             <span class="video-badge">主推 · 原创 AI 漫剧</span>
             <span class="video-dur">00:31 · 9:16</span>
+          </div>
+          <div class="video-shell">
             <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-01.jpg">
               <source src="assets/videos/drama-demo-01.mp4" type="video/mp4" />
             </video>
@@ -677,9 +682,11 @@
 
         <!-- Work 2 -->
         <article class="work-card" data-category="editing">
-          <div class="video-shell">
+          <div class="work-meta-bar">
             <span class="video-badge">声稿工坊 · 精剪成片</span>
             <span class="video-dur">00:28 · 9:16</span>
+          </div>
+          <div class="video-shell">
             <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-02.jpg">
               <source src="assets/videos/work-02-detective.mp4" type="video/mp4" />
             </video>
@@ -704,9 +711,11 @@
 
         <!-- Work 3 -->
         <article class="work-card" data-category="motion">
-          <div class="video-shell">
+          <div class="work-meta-bar">
             <span class="video-badge">动态视觉 · 包装样片</span>
             <span class="video-dur">00:06 · 9:16</span>
+          </div>
+          <div class="video-shell">
             <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-03.jpg">
               <source src="assets/videos/work-03-hyperframes.mp4" type="video/mp4" />
             </video>
