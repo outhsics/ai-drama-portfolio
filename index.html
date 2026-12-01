@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090d" />
+  <title>海先生（Terre）｜AI 短剧/漫剧制作 & 视频工作流作品集</title>
+  <meta name="description" content="海先生（Terre）AI 短剧/漫剧制作与视频工作流作品集：角色一致性控制、节点式分镜工作流、声稿工坊批量出片与影视精剪。" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --bg-elev: #0e131b;
+      --bg-card: rgba(16, 22, 32, 0.84);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(226, 185, 111, 0.34);
+      --text: #f3f5f8;
+      --text-muted: #9aa6b8;
+      --gold: #e6be73;
+      --gold-soft: rgba(230, 190, 115, 0.14);
+      --cyan: #5fd3e6;
+      --cyan-soft: rgba(95, 211, 230, 0.12);
+      --radius: 18px;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 520px at 85% -10%, rgba(95, 211, 230, 0.12), transparent 60%),
+        radial-gradient(760px 480px at 10% 8%, rgba(230, 190, 115, 0.11), transparent 58%),
+        var(--bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 9, 13, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 58px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      box-shadow: 0 0 12px rgba(230, 190, 115, 0.8);
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 28px;
+    }
+    .hero-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(20, 27, 39, 0.92), rgba(10, 13, 20, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 18%, rgba(230, 190, 115, 0.14), transparent 42%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 5vw, 38px);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(95deg, #fff6e2 0%, var(--gold) 52%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      color: #c7d0de;
+      font-size: 14.5px;
+      max-width: 760px;
+      margin-bottom: 18px;
+    }
+    .pillars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pillar {
+      font-size: 12.5px;
+      color: #e4ebf5;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .pillar strong { color: var(--gold); font-weight: 600; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Section Headers */
+    section { padding: 26px 0; }
+    .sec-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .sec-title {
+      font-size: clamp(20px, 3.6vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .sec-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .filter-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+    .work-card.is-hidden {
+      display: none;
+    }
+
+    /* Video Grid */
+    .works-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 820px) {
+      .works-grid {
+        grid-template-columns: repeat(3, 1fr);
+        align-items: start;
+      }
+    }
+
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .work-card.featured {
+      border-color: var(--border-gold);
+    }
+    .work-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(230, 190, 115, 0.5);
+    }
+
+    .video-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 70vh;
+      background: #030508;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-shell video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #030508;
+      display: block;
+    }
+    .video-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .video-dur {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(7, 9, 13, 0.75);
+      border: 1px solid var(--border);
+      color: #dbe3ee;
+      pointer-events: none;
+    }
+
+    .work-body {
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .work-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #fff;
+    }
+    .work-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--cyan-soft);
+      color: #a9edf7;
+      border: 1px solid rgba(95, 211, 230, 0.22);
+    }
+    .tag.gold {
+      background: var(--gold-soft);
+      color: #f6d89c;
+      border-color: rgba(230, 190, 115, 0.28);
+    }
+    .work-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+    .work-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+      color: #cfd8e5;
+    }
+    .work-points li::before {
+      content: "▸ ";
+      color: var(--gold);
+    }
+
+    /* Storyboard Gallery */
+    .anchor-bar {
+      background: rgba(230, 190, 115, 0.07);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #e9dec8;
+      margin-bottom: 16px;
+    }
+    .anchor-bar strong { color: var(--gold); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 760px) {
+      .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+    .shot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold);
+    }
+    .shot-img-wrap {
+      aspect-ratio: 9 / 16;
+      background: #05070a;
+      overflow: hidden;
+      position: relative;
+    }
+    .shot-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .shot-card:hover .shot-img-wrap img {
+      transform: scale(1.03);
+    }
+    .shot-num {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 9, 13, 0.78);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+    .shot-meta {
+      padding: 10px 11px 12px;
+    }
+    .shot-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f3f6fa;
+      margin-bottom: 3px;
+    }
+    .shot-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Workflow Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .pipeline {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      position: relative;
+    }
+    .step-idx {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .step-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .stack-wrap {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .stack-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stack-pill {
+      font-size: 12.5px;
+      color: #dce4f0;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 6px 11px;
+      border-radius: 9px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 24px;
+      padding: 24px 0 42px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .footer-note {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #d6dfec;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 10, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+    .lightbox img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+    }
+    .lightbox-cap {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #e6ecf5;
+    }
+    .lightbox-close {
+      margin-top: 12px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>海先生（Terre）· AI 漫剧作品集</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#works">精选成片</a>
+        <a href="#storyboard">分镜一致</a>
+        <a href="#workflow">工作流</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">✦ AI 短剧 / 漫剧制作 · 视频工作流</div>
+        <h1>海先生（Terre）<br /><span>AI 短剧 / 漫剧与工业化出片作品集</span></h1>
+        <p class="hero-desc">
+          专注竖屏 AI 漫剧、悬疑短剧与自动化视频内容交付。具备 9 年工程化落地背景，能够打通「剧本拆解 → 角色一致性锁定 → 分镜运镜 → 配音字幕精剪 → 模板化批量出片」完整链路，兼顾画面质感与稳定交付效率。
+        </p>
+        <div class="pillars">
+          <span class="pillar"><strong>角色一致性控制</strong> · 锁定人物设定与道具特征</span>
+          <span class="pillar"><strong>节点式分镜工作流</strong> · 3 秒钩子与强节奏叙事</span>
+          <span class="pillar"><strong>声稿工坊批量出片</strong> · 配音/字幕/包装自动化</span>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-val">9:16</div>
+            <div class="stat-label">竖屏短剧/漫剧原生适配</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">全链路</div>
+            <div class="stat-label">分镜·生图·运镜·配音·精剪</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">可试片</div>
+            <div class="stat-label">支持全职/兼职快速交付</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Showcase -->
+    <section id="works">
+      <div class="sec-head">
+        <span class="sec-kicker">Featured Reels</span>
+        <h2 class="sec-title">精选视频成片（点击直接播放）</h2>
+        <p class="sec-sub">均已针对手机端浏览器优化编码，支持微信 / BOSS 直聘内置浏览器直接内嵌播放。</p>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="作品分类筛选">
+        <button class="filter-btn active" type="button" data-filter="all">全部成片 (3)</button>
+        <button class="filter-btn" type="button" data-filter="drama">原创 AI 漫剧</button>
+        <button class="filter-btn" type="button" data-filter="editing">声稿工坊精剪</button>
+        <button class="filter-btn" type="button" data-filter="motion">动态视觉包装</button>
+      </div>
+
+      <div class="works-grid">
+        <!-- Work 1 -->
+        <article class="work-card featured" data-category="drama">
+          <div class="video-shell">
+            <span class="video-badge">主推 · 原创 AI 漫剧</span>
+            <span class="video-dur">00:31 · 9:16</span>
+            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-01.jpg">
+              <source src="assets/videos/drama-demo-01.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">《墨渊·夜巡》｜国风暗黑悬疑 AI 漫剧先导片</h3>
+            <div class="work-tags">
+              <span class="tag gold">角色一致性锁定</span>
+              <span class="tag">原创分镜运镜</span>
+              <span class="tag">双声线悬疑配音</span>
+            </div>
+            <p class="work-desc">
+              从零搭建的原创国风悬疑竖屏漫剧样片。围绕单一主角「墨渊」构建 4 镜连贯叙事，完成开篇 3 秒钩子、抽剑反转、古刹对峙与悬念收尾。
+            </p>
+            <ul class="work-points">
+              <li>同一主角多景别特征锁定（黑衣银云纹/暗红发带/琥珀瞳）</li>
+              <li>Ken Burns 推拉运镜 + 黑场转场 + 短剧花字字幕排版</li>
+              <li>旁白与反派低沉回声双音色 + 雨夜低频氛围音效合成</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Work 2 -->
+        <article class="work-card" data-category="editing">
+          <div class="video-shell">
+            <span class="video-badge">声稿工坊 · 精剪成片</span>
+            <span class="video-dur">00:28 · 9:16</span>
+            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-02.jpg">
+              <source src="assets/videos/work-02-detective.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">《错题侦探社》｜竖屏故事内容换声与节奏精剪</h3>
+            <div class="work-tags">
+              <span class="tag gold">声稿工坊流程</span>
+              <span class="tag">完播率导向剪辑</span>
+              <span class="tag">字幕卡点</span>
+            </div>
+            <p class="work-desc">
+              基于自建「声稿工坊」流水线产出的竖屏成片，聚焦前 3 秒留存、信息密度控制、换声配音同步与移动端高可读字幕排版。
+            </p>
+            <ul class="work-points">
+              <li>自动化声画对齐与换声审片，缩短单集精剪耗时</li>
+              <li>紧凑切镜节奏与重点信息视觉强化，适配信息流投放</li>
+              <li>标准竖屏安全区排版，避免平台底部 UI 遮挡</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Work 3 -->
+        <article class="work-card" data-category="motion">
+          <div class="video-shell">
+            <span class="video-badge">动态视觉 · 包装样片</span>
+            <span class="video-dur">00:06 · 9:16</span>
+            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-03.jpg">
+              <source src="assets/videos/work-03-hyperframes.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title">《环形机制》｜HyperFrames 动态视觉与信息包装</h3>
+            <div class="work-tags">
+              <span class="tag gold">程序化动效</span>
+              <span class="tag">片头/设定卡包装</span>
+              <span class="tag">帧级精度</span>
+            </div>
+            <p class="work-desc">
+              使用代码与节点驱动生成的 9:16 动态视觉短片，可用于 AI 漫剧的片头动画、世界观设定展示、章节转场卡与高级质感信息包装。
+            </p>
+            <ul class="work-points">
+              <li>可参数化复用的动效组件，批量替换文案与风格</li>
+              <li>高帧率丝滑缓动曲线与精准音画节奏卡点</li>
+              <li>适配系列化短剧的统一视觉规范与品牌片头</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Character Consistency Gallery -->
+    <section id="storyboard">
+      <div class="sec-head">
+        <span class="sec-kicker">Character Consistency</span>
+        <h2 class="sec-title">分镜与角色一致性资产画廊（《墨渊·夜巡》）</h2>
+        <p class="sec-sub">通过首帧锚点与结构化提示词约束，在不同景别、光线和场景切换下稳定维持同一主角形象（点击查看大图）。</p>
+      </div>
+
+      <div class="anchor-bar">
+        <strong>角色资产锁定锚点：</strong>黑衣银云纹唐宋武服 · 高马尾暗红发带 · 冷峻琥珀色双瞳 · 墨铁古剑配青玉流苏 · 青灰雨夜 + 暖金点光影调
+      </div>
+
+      <div class="gallery-grid">
+        <div class="shot-card" data-src="assets/shots/shot-01.jpg" data-cap="镜 01｜雨夜宫檐中近景：建立主角外貌、服饰与红灯笼冷暖对比光影">
+          <div class="shot-img-wrap">
+            <span class="shot-num">SHOT 01</span>
+            <img src="assets/shots/shot-01.jpg" alt="分镜 01 雨夜宫檐" loading="lazy" />
+          </div>
+          <div class="shot-meta">
+            <div class="shot-title">镜 01 · 悬疑开篇</div>
+            <div class="shot-note">雨夜宫檐中近景，锁定脸型、暗红发带与红灯笼冷暖氛围。</div>
+          </div>
+        </div>
+
+        <div class="shot-card" data-src="assets/shots/shot-02.jpg" data-cap="镜 02｜竹林拔剑特写：跨场景切换仍保持发饰、衣领纹样与琥珀瞳一致">
+          <div class="shot-img-wrap">
+            <span class="shot-num">SHOT 02</span>
+            <img src="assets/shots/shot-02.jpg" alt="分镜 02 竹林亮剑" loading="lazy" />
+          </div>
+          <div class="shot-meta">
+            <div class="shot-title">镜 02 · 拔剑亮刃</div>
+            <div class="shot-note">切入竹林雨夜场景，青金灵光映脸，五官与衣纹高度一致。</div>
+          </div>
+        </div>
+
+        <div class="shot-card" data-src="assets/shots/shot-03.jpg" data-cap="镜 03｜古刹过肩对峙：背影视角下维持高马尾红带、护腕云纹与青玉剑穗">
+          <div class="shot-img-wrap">
+            <span class="shot-num">SHOT 03</span>
+            <img src="assets/shots/shot-03.jpg" alt="分镜 03 古刹对峙" loading="lazy" />
+          </div>
+          <div class="shot-meta">
+            <div class="shot-title">镜 03 · 古刹对峙</div>
+            <div class="shot-note">过肩背影构图，精确还原红发带、银纹袖口与青玉剑穗。</div>
+          </div>
+        </div>
+
+        <div class="shot-card" data-src="assets/shots/shot-04.jpg" data-cap="镜 04｜悬念收尾大特写：高对比戏剧光影聚焦眼神与剑芒，制造钩子">
+          <div class="shot-img-wrap">
+            <span class="shot-num">SHOT 04</span>
+            <img src="assets/shots/shot-04.jpg" alt="分镜 04 悬念特写" loading="lazy" />
+          </div>
+          <div class="shot-meta">
+            <div class="shot-title">镜 04 · 悬念收尾</div>
+            <div class="shot-note">高对比大特写推镜，聚焦琥珀眼神与剑芒，拉满下集期待。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow & Tool Stack -->
+    <section id="workflow">
+      <div class="sec-head">
+        <span class="sec-kicker">Production Pipeline</span>
+        <h2 class="sec-title">工业化 AI 漫剧生产工作流与工具栈</h2>
+        <p class="sec-sub">不止会单点出图或剪辑，而是用工程化节点流与模板沉淀，保障连载剧集的一致性与日更产能。</p>
+      </div>
+
+      <div class="pipeline">
+        <div class="step-card">
+          <div class="step-idx">STEP 01</div>
+          <div class="step-name">分镜拆解</div>
+          <div class="step-desc">按 3 秒钩子、情绪反转、结尾悬念拆分短剧节拍，输出结构化景别、机位与光影脚本。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-idx">STEP 02</div>
+          <div class="step-name">角色资产锁定</div>
+          <div class="step-desc">建立主角设定卡与首帧视觉锚点，在多场景/多机位下严格约束五官、服装与道具一致。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-idx">STEP 03</div>
+          <div class="step-name">图生视频 / 运镜</div>
+          <div class="step-desc">结合 AI 动态生成与推拉摇移运镜设计，控制动作幅度与镜头衔接，避免画面畸变跳戏。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-idx">STEP 04</div>
+          <div class="step-name">配音字幕精剪</div>
+          <div class="step-desc">多角色音色分层、环境音效/低频铺底、短剧花字与情绪卡点精剪，优化完播体验。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-idx">STEP 05</div>
+          <div class="step-name">模板与 Skill 沉淀</div>
+          <div class="step-desc">将高成片率提示词、审片清单与自动化脚本沉淀为团队可复用模板，实现稳定批量出片。</div>
+        </div>
+      </div>
+
+      <div class="stack-wrap">
+        <div class="stack-label">核心工具与技术栈</div>
+        <div class="stack-pills">
+          <span class="stack-pill">AI 图像与一致性控制（Midjourney / 即梦 / Nano Banana）</span>
+          <span class="stack-pill">AI 视频生成（可灵 / Runway / Veo）</span>
+          <span class="stack-pill">ComfyUI 节点式工作流</span>
+          <span class="stack-pill">剪映专业版 / Premiere / FFmpeg</span>
+          <span class="stack-pill">声稿工坊（AI 配音·换声·字幕自动化）</span>
+          <span class="stack-pill">HyperFrames 程序化动效包装</span>
+          <span class="stack-pill">Prompt / Skill 工作流工程化</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-note">支持全职 / 兼职项目制合作 · 欢迎提供剧本片段安排试片验证</div>
+      <div>© 2026 海先生（Terre）· AI 短剧/漫剧与视频工作流作品集</div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img id="lb-img" src="" alt="" />
+      <div class="lightbox-cap" id="lb-cap"></div>
+      <button class="lightbox-close" id="lb-close" type="button">关闭预览</button>
+    </div>
+  </div>
+
+  <script>
+    // Ensure only one video plays at a time on mobile/desktop
+    const videos = Array.from(document.querySelectorAll('video'));
+    videos.forEach((v) => {
+      v.addEventListener('play', () => {
+        videos.forEach((other) => {
+          if (other !== v && !other.paused) other.pause();
+        });
+      });
+    });
+
+    // Category filter tabs
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const workCards = Array.from(document.querySelectorAll('.work-card'));
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filter;
+        filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        workCards.forEach((card) => {
+          const match = target === 'all' || card.dataset.category === target;
+          card.classList.toggle('is-hidden', !match);
+          if (!match) {
+            const v = card.querySelector('video');
+            if (v && !v.paused) v.pause();
+          }
+        });
+      });
+    });
+
+    // Storyboard lightbox
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCap = document.getElementById('lb-cap');
+    const lbClose = document.getElementById('lb-close');
+
+    document.querySelectorAll('.shot-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        lbImg.src = card.dataset.src;
+        lbImg.alt = card.dataset.cap;
+        lbCap.textContent = card.dataset.cap;
+        lb.classList.add('open');
+      });
+    });
+
+    const closeLb = () => lb.classList.remove('open');
+    lbClose.addEventListener('click', closeLb);
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) closeLb();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lb.classList.contains('open')) closeLb();
+    });
+  </script>
+</body>
+</html>
