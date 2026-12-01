@@ -1,923 +1,325 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#07090d" />
-  <title>海先生（Terre）｜AI 短剧/漫剧制作 & 视频工作流作品集</title>
-  <meta name="description" content="海先生（Terre）AI 短剧/漫剧制作与视频工作流作品集：角色一致性控制、节点式分镜工作流、声稿工坊批量出片与影视精剪。" />
-  <style>
-    :root {
-      --bg: #07090d;
-      --bg-elev: #0e131b;
-      --bg-card: rgba(16, 22, 32, 0.84);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-gold: rgba(226, 185, 111, 0.34);
-      --text: #f3f5f8;
-      --text-muted: #9aa6b8;
-      --gold: #e6be73;
-      --gold-soft: rgba(230, 190, 115, 0.14);
-      --cyan: #5fd3e6;
-      --cyan-soft: rgba(95, 211, 230, 0.12);
-      --radius: 18px;
-      --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(900px 520px at 85% -10%, rgba(95, 211, 230, 0.12), transparent 60%),
-        radial-gradient(760px 480px at 10% 8%, rgba(230, 190, 115, 0.11), transparent 58%),
-        var(--bg);
-      line-height: 1.6;
-      overflow-x: clip;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    /* Top Nav */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(7, 9, 13, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      height: 58px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.4px;
-      color: var(--text);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), var(--cyan));
-      box-shadow: 0 0 12px rgba(230, 190, 115, 0.8);
-    }
-    .nav-links {
-      display: flex;
-      gap: 4px;
-      font-size: 12.5px;
-      flex-shrink: 0;
-    }
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 6px 7px;
-      border-radius: 8px;
-      white-space: nowrap;
-      transition: color 0.2s, background 0.2s;
-    }
-    .nav-links a:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 36px 0 28px;
-    }
-    .hero-card {
-      position: relative;
-      background: linear-gradient(155deg, rgba(20, 27, 39, 0.92), rgba(10, 13, 20, 0.96));
-      border: 1px solid var(--border-gold);
-      border-radius: 24px;
-      padding: 28px 22px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 90% 18%, rgba(230, 190, 115, 0.14), transparent 42%);
-      pointer-events: none;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.6px;
-      color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid var(--border-gold);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    .hero h1 {
-      font-size: clamp(24px, 5vw, 38px);
-      line-height: 1.24;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      margin-bottom: 12px;
-    }
-    .hero h1 span {
-      background: linear-gradient(95deg, #fff6e2 0%, var(--gold) 52%, var(--cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-desc {
-      color: #c7d0de;
-      font-size: 14.5px;
-      max-width: 760px;
-      margin-bottom: 18px;
-    }
-    .pillars {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    .pillar {
-      font-size: 12.5px;
-      color: #e4ebf5;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 10px;
-    }
-    .pillar strong { color: var(--gold); font-weight: 600; }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-    .stat {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 12px 10px;
-      text-align: center;
-    }
-    .stat-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold);
-      line-height: 1.2;
-    }
-    .stat-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Section Headers */
-    section { padding: 26px 0; }
-    .sec-head {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-    .sec-kicker {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-    .sec-title {
-      font-size: clamp(20px, 3.6vw, 26px);
-      font-weight: 800;
-      letter-spacing: -0.2px;
-    }
-    .sec-sub {
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    /* Filter Tabs */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .filter-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .filter-btn:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-    .filter-btn.active {
-      background: var(--gold-soft);
-      border-color: var(--border-gold);
-      color: var(--gold);
-    }
-    .work-card.is-hidden {
-      display: none;
-    }
-
-    /* Video Grid */
-    .works-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    @media (min-width: 820px) {
-      .works-grid {
-        grid-template-columns: repeat(3, 1fr);
-        align-items: start;
-      }
-    }
-
-    .work-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-    .work-card.featured {
-      border-color: var(--border-gold);
-    }
-    .work-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(230, 190, 115, 0.5);
-    }
-
-    .video-shell {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 70vh;
-      background: #030508;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .video-shell video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #030508;
-      display: block;
-    }
-    .work-meta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: rgba(8, 12, 18, 0.92);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .video-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--gold-soft);
-      border: 1px solid var(--border-gold);
-      color: var(--gold);
-      white-space: nowrap;
-    }
-    .video-dur {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: #cfd8e5;
-      white-space: nowrap;
-    }
-
-    .work-body {
-      padding: 16px 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-    .work-title {
-      font-size: 16.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #fff;
-    }
-    .work-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tag {
-      font-size: 11.5px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--cyan-soft);
-      color: #a9edf7;
-      border: 1px solid rgba(95, 211, 230, 0.22);
-    }
-    .tag.gold {
-      background: var(--gold-soft);
-      color: #f6d89c;
-      border-color: rgba(230, 190, 115, 0.28);
-    }
-    .work-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.62;
-    }
-    .work-points {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12.5px;
-      color: #cfd8e5;
-    }
-    .work-points li::before {
-      content: "▸ ";
-      color: var(--gold);
-    }
-
-    /* Storyboard Gallery */
-    .anchor-bar {
-      background: rgba(230, 190, 115, 0.07);
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: #e9dec8;
-      margin-bottom: 16px;
-    }
-    .anchor-bar strong { color: var(--gold); }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 760px) {
-      .gallery-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-      }
-    }
-    .shot-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease;
-    }
-    .shot-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-gold);
-    }
-    .shot-img-wrap {
-      aspect-ratio: 9 / 16;
-      background: #05070a;
-      overflow: hidden;
-      position: relative;
-    }
-    .shot-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-    .shot-card:hover .shot-img-wrap img {
-      transform: scale(1.03);
-    }
-    .shot-num {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(7, 9, 13, 0.78);
-      color: var(--gold);
-      border: 1px solid var(--border-gold);
-    }
-    .shot-meta {
-      padding: 10px 11px 12px;
-    }
-    .shot-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f3f6fa;
-      margin-bottom: 3px;
-    }
-    .shot-note {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Workflow Pipeline */
-    .pipeline {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 720px) {
-      .pipeline {
-        grid-template-columns: repeat(5, 1fr);
-      }
-    }
-    .step-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 14px;
-      position: relative;
-    }
-    .step-idx {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-    .step-name {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #fff;
-    }
-    .step-desc {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .stack-wrap {
-      margin-top: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .stack-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-    .stack-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .stack-pill {
-      font-size: 12.5px;
-      color: #dce4f0;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 6px 11px;
-      border-radius: 9px;
-    }
-
-    /* Footer */
-    footer {
-      margin-top: 24px;
-      padding: 24px 0 42px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 12.5px;
-    }
-    .footer-note {
-      display: inline-block;
-      margin-bottom: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: #d6dfec;
-    }
-
-    /* Lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(4, 6, 10, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      backdrop-filter: blur(8px);
-    }
-    .lightbox.open { display: flex; }
-    .lightbox-inner {
-      max-width: 440px;
-      width: 100%;
-      text-align: center;
-    }
-    .lightbox img {
-      width: 100%;
-      max-height: 78vh;
-      object-fit: contain;
-      border-radius: 14px;
-      border: 1px solid var(--border-gold);
-    }
-    .lightbox-cap {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #e6ecf5;
-    }
-    .lightbox-close {
-      margin-top: 12px;
-      background: var(--gold-soft);
-      border: 1px solid var(--border-gold);
-      color: var(--gold);
-      padding: 7px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="Terre 的 AI 漫剧制片作品集。通过《墨渊·断魂诏》查看角色一致性、12 镜分镜、LibTV 与 ComfyUI 节点及可下载工程。">
+  <title>Terre · AI 漫剧工业化制片工作流作品集</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310100e'/%3E%3Cpath d='M7 9h18M16 9v15M10 24h12' fill='none' stroke='%23dfb57a' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-dot"></span>
-        <span>海先生（Terre）</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#works">精选成片</a>
-        <a href="#storyboard">分镜画廊</a>
-        <a href="#workflow">工作流</a>
+<body id="top">
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol>
+    <symbol id="icon-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">跳到内容</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Terre</a>
+      <nav class="site-nav" id="site-nav" aria-label="站点导航">
+        <a href="#workflow">节点工作台</a>
+        <a href="#assets">资产圣经</a>
+        <a href="#storyboard">12 镜分镜</a>
+        <a href="#screening">放映厅</a>
       </nav>
+      <div class="header-actions">
+        <a class="button outline header-package" href="workflows/terre-moyuan-ep01-production.zip" download>
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>工程包
+        </a>
+        <button class="button icon-button nav-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">
+          <svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="top" class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-card">
-        <div class="eyebrow">✦ AI 短剧 / 漫剧制作 · 视频工作流</div>
-        <h1>海先生（Terre）<br /><span>AI 短剧 / 漫剧与工业化出片作品集</span></h1>
-        <p class="hero-desc">
-          专注竖屏 AI 漫剧、悬疑短剧与自动化视频内容交付。具备 9 年工程化落地背景，能够打通「剧本拆解 → 角色一致性锁定 → 分镜运镜 → 配音字幕精剪 → 模板化批量出片」完整链路，兼顾画面质感与稳定交付效率。
-        </p>
-        <div class="pillars">
-          <span class="pillar"><strong>角色一致性控制</strong> · 锁定人物设定与道具特征</span>
-          <span class="pillar"><strong>节点式分镜工作流</strong> · 3 秒钩子与强节奏叙事</span>
-          <span class="pillar"><strong>声稿工坊批量出片</strong> · 配音/字幕/包装自动化</span>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-image" aria-hidden="true">
+        <img src="assets/studio/key-scene-climax.png" alt="" width="1376" height="768" fetchpriority="high">
+      </div>
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <p class="case-slug"><span></span> 制片案例 / 墨渊·断魂诏 EP01</p>
+          <h1 id="hero-title"><span class="hero-brand">Terre ·</span> <span>AI 漫剧工业化制片</span> <span>工作流作品集</span></h1>
+          <p class="hero-lead">从剧本拆镜到角色锁定，从坏帧修复到混音交付。打开《墨渊·断魂诏》的节点、分镜和工程文件，逐步对审。</p>
+          <div class="actions hero-actions">
+            <a class="button primary" href="#workflow">进入节点工作台 <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+            <a class="button outline" href="workflows/terre-moyuan-ep01-production.zip" download>
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>下载工程包
+            </a>
+          </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat">
-            <div class="stat-val">9:16</div>
-            <div class="stat-label">竖屏短剧/漫剧原生适配</div>
+        <div class="hero-credit"><span aria-hidden="true"></span>《墨渊·断魂诏》<br> 第 1 集高潮定帧</div>
+        <dl class="hero-metrics" aria-label="制片案例规格">
+          <div><dt>分镜产能规格</dt><dd>12<small> 镜 / 集</small></dd></div>
+          <div><dt>锁定角色朝向</dt><dd>3<small> 视图</small></dd></div>
+          <div><dt>场景机位资产</dt><dd>3 × 3<small> 网格</small></dd></div>
+          <div><dt>工作经验</dt><dd>9<small> 年</small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section shell" id="workflow" aria-labelledby="workflow-title">
+      <header class="section-heading">
+        <div><p class="section-index">01 <span>制片流程</span></p><h2 id="workflow-title">节点工作台</h2></div>
+        <p>从剧本到审片归档。选择节点，在 Inspector 查看对应工程源文件与交付条件。</p>
+      </header>
+      <div class="workbench">
+        <div class="canvas-panel">
+          <div class="panel-bar"><div><span class="signal"></span><strong>LibTV / ComfyUI</strong></div><span class="mono">EP01 / 06 节点</span></div>
+          <div class="graph" id="graph" aria-label="六步制片流程">
+            <svg id="graph-links" class="graph-links" aria-hidden="true"></svg>
+            <div class="graph-nodes" role="group" aria-label="选择工作流节点">
+              <button class="graph-node" type="button" data-node="0" aria-controls="inspector" aria-pressed="true">
+                <span class="node-meta"><span>01</span><span>Script</span></span><strong>剧本拆镜</strong><small>节拍、时长与镜号</small>
+              </button>
+              <button class="graph-node" type="button" data-node="1" aria-controls="inspector" aria-pressed="false">
+                <span class="node-meta"><span>02</span><span>Assets</span></span><strong>角色与场景资产圣经</strong><small>三视图与九宫格</small>
+              </button>
+              <button class="graph-node" type="button" data-node="2" aria-controls="inspector" aria-pressed="false">
+                <span class="node-meta"><span>03</span><span>Generate</span></span><strong>ComfyUI / LibTV 一致性生成</strong><small>身份锚点、构图与 I2V</small>
+              </button>
+              <button class="graph-node" type="button" data-node="3" aria-controls="inspector" aria-pressed="false">
+                <span class="node-meta"><span>04</span><span>Repair</span></span><strong>坏帧与脸崩局部修复</strong><small>蒙版、重绘与回贴</small>
+              </button>
+              <button class="graph-node" type="button" data-node="4" aria-controls="inspector" aria-pressed="false">
+                <span class="node-meta"><span>05</span><span>Edit</span></span><strong>声稿工坊配音与精剪</strong><small>对白、环境、音乐与精剪</small>
+              </button>
+              <button class="graph-node" type="button" data-node="5" aria-controls="inspector" aria-pressed="false">
+                <span class="node-meta"><span>06</span><span>Review</span></span><strong>审核红线与版本归档</strong><small>质检、授权与交付</small>
+              </button>
+            </div>
           </div>
-          <div class="stat">
-            <div class="stat-val">全链路</div>
-            <div class="stat-label">分镜·生图·运镜·配音·精剪</div>
-          </div>
-          <div class="stat">
-            <div class="stat-val">可试片</div>
-            <div class="stat-label">支持全职/兼职快速交付</div>
+          <div class="canvas-foot"><span><i></i> 当前节点</span><span>方向键切换节点</span></div>
+        </div>
+        <div class="inspector" id="inspector">
+          <div class="panel-bar"><div><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg><strong>Inspector</strong></div><span class="mono" id="inspector-index">01 / 06</span></div>
+          <div class="inspect-body">
+            <h3 id="inspector-title">剧本拆镜</h3>
+            <p id="inspector-summary">用镜号对齐节拍、对白和镜头时间线。</p>
+            <dl id="inspector-params" class="inspect-params"></dl>
+            <div class="code-panel">
+              <div class="code-toolbar"><span id="inspector-filename" class="mono">moyuan-ep01-storyboard.json</span><button id="inspector-expand" class="text-button" type="button" aria-expanded="false">全文</button></div>
+              <pre id="inspect-pre" tabindex="0" aria-label="节点代码"><code id="inspector-code">正在读取工程文件…</code></pre>
+            </div>
+            <div class="actions compact">
+              <button class="button outline" type="button" id="inspector-copy" disabled><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>复制源文件</button>
+              <a class="button outline" id="inspector-download" href="workflows/moyuan-ep01-storyboard.json" download><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>下载源文件</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Video Showcase -->
-    <section id="works">
-      <div class="sec-head">
-        <span class="sec-kicker">Featured Reels</span>
-        <h2 class="sec-title">精选视频成片（点击直接播放）</h2>
-        <p class="sec-sub">均已针对手机端浏览器优化编码，支持微信 / BOSS 直聘内置浏览器直接内嵌播放。</p>
-      </div>
-
-      <div class="filter-bar" role="tablist" aria-label="作品分类筛选">
-        <button class="filter-btn active" type="button" data-filter="all">全部成片 (3)</button>
-        <button class="filter-btn" type="button" data-filter="drama">原创 AI 漫剧</button>
-        <button class="filter-btn" type="button" data-filter="editing">声稿工坊精剪</button>
-        <button class="filter-btn" type="button" data-filter="motion">动态视觉包装</button>
-      </div>
-
-      <div class="works-grid">
-        <!-- Work 1 -->
-        <article class="work-card featured" data-category="drama">
-          <div class="work-meta-bar">
-            <span class="video-badge">主推 · 原创 AI 漫剧</span>
-            <span class="video-dur">00:31 · 9:16</span>
-          </div>
-          <div class="video-shell">
-            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-01.jpg">
-              <source src="assets/videos/drama-demo-01.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div class="work-body">
-            <h3 class="work-title">《墨渊·夜巡》｜国风暗黑悬疑 AI 漫剧先导片</h3>
-            <div class="work-tags">
-              <span class="tag gold">角色一致性锁定</span>
-              <span class="tag">原创分镜运镜</span>
-              <span class="tag">双声线悬疑配音</span>
+    <section class="section band" id="assets" aria-labelledby="assets-title">
+      <div class="shell">
+        <header class="section-heading">
+          <div><p class="section-index">02 <span>美术设定</span></p><h2 id="assets-title">角色与场景资产圣经</h2></div>
+          <p>统一脸型、服装轮廓和场景轴线。以参考图与固定资产 ID 给每一镜分配机位。</p>
+        </header>
+        <div class="asset-grid">
+          <article class="asset-card portrait-card">
+            <figure>
+              <button class="asset-open image-slot" type="button" data-art="character" aria-label="全屏查看墨渊三视图" disabled>
+              <span class="image-state">角色设定图准备中</span>
+              <img class="studio-image" src="assets/studio/character-turnaround.png" loading="lazy" width="1376" height="768" alt="墨渊正面、左侧、背面及面部特写">
+              <span class="expand-indicator"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg></span>
+              </button>
+              <figcaption><div><span class="mono asset-id">CH-MY-01</span><h3>墨渊 · 标准三视图</h3></div><span>正面 / 侧面 / 背面</span></figcaption>
+            </figure>
+            <div class="character-notes">
+              <div class="tag-list" aria-label="角色锁定特征"><span>琥珀瞳</span><span>银云纹玄衣</span><span>暗红高马尾系带</span><span>墨铁剑 / 青玉穗</span></div>
+              <div class="palette" aria-label="墨渊角色色板">
+                <span><i style="--swatch:#232521"></i>玄衣</span><span><i style="--swatch:#a0957d"></i>银云纹</span><span><i style="--swatch:#752e32"></i>暗绯</span><span><i style="--swatch:#517c72"></i>青玉</span>
+              </div>
+              <details class="recipe">
+                <summary>角色 Prompt 配方</summary>
+                <p id="character-recipe">CH-MY-01 / Mo Yuan, amber eyes, angular jaw, black martial robe with silver cloud embroidery, dark-red ponytail ribbon, black iron sword with a jade tassel. Preserve the same face geometry and wardrobe silhouette. Rainy blue-gray shadows, restrained warm lantern rim light.</p>
+                <button class="button outline" type="button" data-copy="character-recipe"><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>复制配方</button>
+              </details>
             </div>
-            <p class="work-desc">
-              从零搭建的原创国风悬疑竖屏漫剧样片。围绕单一主角「墨渊」构建 4 镜连贯叙事，完成开篇 3 秒钩子、抽剑反转、古刹对峙与悬念收尾。
-            </p>
-            <ul class="work-points">
-              <li>同一主角多景别特征锁定（黑衣银云纹/暗红发带/琥珀瞳）</li>
-              <li>Ken Burns 推拉运镜 + 黑场转场 + 短剧花字字幕排版</li>
-              <li>旁白与反派低沉回声双音色 + 雨夜低频氛围音效合成</li>
-            </ul>
-          </div>
-        </article>
-
-        <!-- Work 2 -->
-        <article class="work-card" data-category="editing">
-          <div class="work-meta-bar">
-            <span class="video-badge">声稿工坊 · 精剪成片</span>
-            <span class="video-dur">00:28 · 9:16</span>
-          </div>
-          <div class="video-shell">
-            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-02.jpg">
-              <source src="assets/videos/work-02-detective.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div class="work-body">
-            <h3 class="work-title">《错题侦探社》｜竖屏故事内容换声与节奏精剪</h3>
-            <div class="work-tags">
-              <span class="tag gold">声稿工坊流程</span>
-              <span class="tag">完播率导向剪辑</span>
-              <span class="tag">字幕卡点</span>
-            </div>
-            <p class="work-desc">
-              基于自建「声稿工坊」流水线产出的竖屏成片，聚焦前 3 秒留存、信息密度控制、换声配音同步与移动端高可读字幕排版。
-            </p>
-            <ul class="work-points">
-              <li>自动化声画对齐与换声审片，缩短单集精剪耗时</li>
-              <li>紧凑切镜节奏与重点信息视觉强化，适配信息流投放</li>
-              <li>标准竖屏安全区排版，避免平台底部 UI 遮挡</li>
-            </ul>
-          </div>
-        </article>
-
-        <!-- Work 3 -->
-        <article class="work-card" data-category="motion">
-          <div class="work-meta-bar">
-            <span class="video-badge">动态视觉 · 包装样片</span>
-            <span class="video-dur">00:06 · 9:16</span>
-          </div>
-          <div class="video-shell">
-            <video controls playsinline webkit-playsinline preload="metadata" poster="assets/videos/poster-03.jpg">
-              <source src="assets/videos/work-03-hyperframes.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div class="work-body">
-            <h3 class="work-title">《环形机制》｜HyperFrames 动态视觉与信息包装</h3>
-            <div class="work-tags">
-              <span class="tag gold">程序化动效</span>
-              <span class="tag">片头/设定卡包装</span>
-              <span class="tag">帧级精度</span>
-            </div>
-            <p class="work-desc">
-              使用代码与节点驱动生成的 9:16 动态视觉短片，可用于 AI 漫剧的片头动画、世界观设定展示、章节转场卡与高级质感信息包装。
-            </p>
-            <ul class="work-points">
-              <li>可参数化复用的动效组件，批量替换文案与风格</li>
-              <li>高帧率丝滑缓动曲线与精准音画节奏卡点</li>
-              <li>适配系列化短剧的统一视觉规范与品牌片头</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Character Consistency Gallery -->
-    <section id="storyboard">
-      <div class="sec-head">
-        <span class="sec-kicker">Character Consistency</span>
-        <h2 class="sec-title">分镜与角色一致性资产画廊（《墨渊·夜巡》）</h2>
-        <p class="sec-sub">通过首帧锚点与结构化提示词约束，在不同景别、光线和场景切换下稳定维持同一主角形象（点击查看大图）。</p>
-      </div>
-
-      <div class="anchor-bar">
-        <strong>角色资产锁定锚点：</strong>黑衣银云纹唐宋武服 · 高马尾暗红发带 · 冷峻琥珀色双瞳 · 墨铁古剑配青玉流苏 · 青灰雨夜 + 暖金点光影调
-      </div>
-
-      <div class="gallery-grid">
-        <div class="shot-card" data-src="assets/shots/shot-01.jpg" data-cap="镜 01｜雨夜宫檐中近景：建立主角外貌、服饰与红灯笼冷暖对比光影">
-          <div class="shot-img-wrap">
-            <span class="shot-num">SHOT 01</span>
-            <img src="assets/shots/shot-01.jpg" alt="分镜 01 雨夜宫檐" loading="lazy" />
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title">镜 01 · 悬疑开篇</div>
-            <div class="shot-note">雨夜宫檐中近景，锁定脸型、暗红发带与红灯笼冷暖氛围。</div>
-          </div>
-        </div>
-
-        <div class="shot-card" data-src="assets/shots/shot-02.jpg" data-cap="镜 02｜竹林拔剑特写：跨场景切换仍保持发饰、衣领纹样与琥珀瞳一致">
-          <div class="shot-img-wrap">
-            <span class="shot-num">SHOT 02</span>
-            <img src="assets/shots/shot-02.jpg" alt="分镜 02 竹林亮剑" loading="lazy" />
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title">镜 02 · 拔剑亮刃</div>
-            <div class="shot-note">切入竹林雨夜场景，青金灵光映脸，五官与衣纹高度一致。</div>
-          </div>
-        </div>
-
-        <div class="shot-card" data-src="assets/shots/shot-03.jpg" data-cap="镜 03｜古刹过肩对峙：背影视角下维持高马尾红带、护腕云纹与青玉剑穗">
-          <div class="shot-img-wrap">
-            <span class="shot-num">SHOT 03</span>
-            <img src="assets/shots/shot-03.jpg" alt="分镜 03 古刹对峙" loading="lazy" />
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title">镜 03 · 古刹对峙</div>
-            <div class="shot-note">过肩背影构图，精确还原红发带、银纹袖口与青玉剑穗。</div>
-          </div>
-        </div>
-
-        <div class="shot-card" data-src="assets/shots/shot-04.jpg" data-cap="镜 04｜悬念收尾大特写：高对比戏剧光影聚焦眼神与剑芒，制造钩子">
-          <div class="shot-img-wrap">
-            <span class="shot-num">SHOT 04</span>
-            <img src="assets/shots/shot-04.jpg" alt="分镜 04 悬念特写" loading="lazy" />
-          </div>
-          <div class="shot-meta">
-            <div class="shot-title">镜 04 · 悬念收尾</div>
-            <div class="shot-note">高对比大特写推镜，聚焦琥珀眼神与剑芒，拉满下集期待。</div>
+          </article>
+          <div class="asset-stack">
+            <article class="asset-card">
+              <figure>
+                <button class="asset-open image-slot" type="button" data-art="scene" aria-label="全屏查看雨夜镇魔古刹九宫格" disabled>
+                <span class="image-state">场景资产图准备中</span>
+                <img class="studio-image" src="assets/studio/scene-grid-9.png" loading="lazy" width="1376" height="768" alt="雨夜镇魔古刹九宫格，包含屋顶、庙门、石阶、殿外、水盆、檐口、竹径、古碑与殿内">
+                <span class="expand-indicator"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg></span>
+                </button>
+                <figcaption><div><span class="mono asset-id">SC-TM-01</span><h3>雨夜镇魔古刹</h3></div><span>3 × 3 机位表</span></figcaption>
+              </figure>
+              <details class="recipe scene-recipe">
+                <summary>场景 Prompt 配方</summary>
+                <p id="scene-recipe">SC-TM-01, ruined mountain temple at night in heavy rain, consistent tiled roofs and damp stone stairs, cool moonlit slate, warm lanterns only within the gate and hall, coherent screen direction. Refer to the numbered camera tile in the 3×3 sheet.</p>
+                <button class="button outline" type="button" data-copy="scene-recipe"><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>复制配方</button>
+              </details>
+            </article>
+            <figure class="asset-card">
+              <button class="asset-open image-slot" type="button" data-art="climax" aria-label="全屏查看第 1 集高潮剧照" disabled>
+                <span class="image-state">高潮剧照准备中</span>
+                <img class="studio-image" src="assets/studio/key-scene-climax.png" loading="lazy" width="1376" height="768" alt="墨渊在雨夜古刹屋脊面对黑影，青色剑弧划过画面">
+                <span class="expand-indicator"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg></span>
+              </button>
+              <figcaption><div><span class="mono asset-id">EP01 / Key frame</span><h3>屋脊反转</h3></div><span>高潮定帧</span></figcaption>
+            </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Workflow & Tool Stack -->
-    <section id="workflow">
-      <div class="sec-head">
-        <span class="sec-kicker">Production Pipeline</span>
-        <h2 class="sec-title">工业化 AI 漫剧生产工作流与工具栈</h2>
-        <p class="sec-sub">不止会单点出图或剪辑，而是用工程化节点流与模板沉淀，保障连载剧集的一致性与日更产能。</p>
+    <section class="section shell" id="repair" aria-labelledby="repair-title">
+      <header class="section-heading">
+        <div><p class="section-index">03 <span>镜头质检</span></p><h2 id="repair-title">坏帧修复前后</h2></div>
+        <p>拖动分隔线，对比握柄手部、脸部轮廓与冷暖光比。也可用方向键微调。</p>
+      </header>
+      <div class="repair-grid">
+        <figure class="comparison">
+          <div class="compare-stage" id="compare-stage">
+            <div class="compare-image before">
+              <span class="image-state">修复前图像准备中</span>
+              <img class="studio-image" src="assets/studio/inpaint-before.png" loading="lazy" width="1376" height="768" alt="修复前，握剑指节形状与光影待修正">
+            </div>
+            <div class="compare-image after">
+              <span class="image-state">修复后图像准备中</span>
+              <img class="studio-image" src="assets/studio/inpaint-after.png" loading="lazy" width="1376" height="768" alt="修复后，握持关系清晰，雨夜冷暖光分离">
+            </div>
+            <span class="compare-label left">修复前</span><span class="compare-label right">修复后</span>
+            <div class="compare-divider" aria-hidden="true"><span>‹ ›</span></div>
+            <input id="compare-range" type="range" min="0" max="100" value="50" aria-label="修复画面对比" aria-valuetext="左侧修复前 50%，右侧修复后 50%">
+          </div>
+          <figcaption>同场景修复对照图 <output id="compare-value" for="compare-range">50% / 50%</output></figcaption>
+        </figure>
+        <aside class="repair-spec" aria-labelledby="repair-spec-title">
+          <p class="meta-line">ComfyUI / SDXL</p>
+          <h3 id="repair-spec-title">局部重绘参数</h3>
+          <dl class="repair-params">
+            <div><dt>Denoise</dt><dd>0.32</dd></div>
+            <div><dt>PuLID Weight</dt><dd>0.82</dd></div>
+            <div><dt>ControlNet Strength</dt><dd>Depth 0.55 / Pose 0.45</dd></div>
+            <div><dt>修图耗时</dt><dd>待运行实测</dd></div>
+          </dl>
+          <p>先标记脸与手的异常区域，再以软蒙版回贴原帧。图示为修复前后对照，参数随可下载节点图提供。</p>
+          <a class="button outline" href="workflows/comfyui-character-consistency-pulid.json" download><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>下载 ComfyUI 节点图</a>
+        </aside>
       </div>
+    </section>
 
-      <div class="pipeline">
-        <div class="step-card">
-          <div class="step-idx">STEP 01</div>
-          <div class="step-name">分镜拆解</div>
-          <div class="step-desc">按 3 秒钩子、情绪反转、结尾悬念拆分短剧节拍，输出结构化景别、机位与光影脚本。</div>
+    <section class="section band" id="storyboard" aria-labelledby="storyboard-title">
+      <div class="shell">
+        <header class="section-heading">
+          <div><p class="section-index">04 <span>拍摄清单</span></p><h2 id="storyboard-title">12 镜结构化分镜</h2></div>
+          <p>《墨渊·断魂诏》EP01 / 竖屏 9:16。每个镜号对应首尾帧、动作、声音与质检记录。</p>
+        </header>
+        <div class="board">
+          <div class="board-toolbar">
+            <div class="filter-buttons" id="beats" role="group" aria-label="按节拍筛选">
+              <button type="button" data-beat="" aria-pressed="true">全部</button>
+              <button type="button" data-beat="3秒钩子" aria-pressed="false">3秒钩子</button>
+              <button type="button" data-beat="冲突升级" aria-pressed="false">冲突升级</button>
+              <button type="button" data-beat="情绪转折" aria-pressed="false">情绪转折</button>
+              <button type="button" data-beat="反转高潮" aria-pressed="false">反转高潮</button>
+            </div>
+            <label class="search"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="shot-search" type="search" placeholder="搜索镜号、台词、Prompt" aria-label="搜索分镜" autocomplete="off"></label>
+          </div>
+          <div class="board-subbar">
+            <p class="result-count" id="shot-count" role="status">正在读取 12 镜分镜…</p>
+            <div class="actions compact">
+              <div class="view-toggle" id="view-toggle" role="group" aria-label="视图">
+                <button type="button" data-view="table" aria-pressed="true">表格</button>
+                <button type="button" data-view="cards" aria-pressed="false">卡片</button>
+              </div>
+              <button class="button outline" id="export-csv" type="button" disabled>导出 CSV</button>
+              <button class="button outline" id="export-json" type="button" disabled>导出 JSON</button>
+            </div>
+          </div>
+          <div id="shot-results" class="shot-results" aria-busy="true"></div>
         </div>
-        <div class="step-card">
-          <div class="step-idx">STEP 02</div>
-          <div class="step-name">角色资产锁定</div>
-          <div class="step-desc">建立主角设定卡与首帧视觉锚点，在多场景/多机位下严格约束五官、服装与道具一致。</div>
-        </div>
-        <div class="step-card">
-          <div class="step-idx">STEP 03</div>
-          <div class="step-name">图生视频 / 运镜</div>
-          <div class="step-desc">结合 AI 动态生成与推拉摇移运镜设计，控制动作幅度与镜头衔接，避免画面畸变跳戏。</div>
-        </div>
-        <div class="step-card">
-          <div class="step-idx">STEP 04</div>
-          <div class="step-name">配音字幕精剪</div>
-          <div class="step-desc">多角色音色分层、环境音效/低频铺底、短剧花字与情绪卡点精剪，优化完播体验。</div>
-        </div>
-        <div class="step-card">
-          <div class="step-idx">STEP 05</div>
-          <div class="step-name">模板与 Skill 沉淀</div>
-          <div class="step-desc">将高成片率提示词、审片清单与自动化脚本沉淀为团队可复用模板，实现稳定批量出片。</div>
-        </div>
+        <noscript><p>启用 JavaScript 查看交互分镜，或者<a href="workflows/moyuan-ep01-storyboard.csv" download>下载分镜 CSV</a>。</p></noscript>
       </div>
+    </section>
 
-      <div class="stack-wrap">
-        <div class="stack-label">核心工具与技术栈</div>
-        <div class="stack-pills">
-          <span class="stack-pill">AI 图像与一致性控制（Midjourney / 即梦 / Nano Banana）</span>
-          <span class="stack-pill">AI 视频生成（可灵 / Runway / Veo）</span>
-          <span class="stack-pill">ComfyUI 节点式工作流</span>
-          <span class="stack-pill">剪映专业版 / Premiere / FFmpeg</span>
-          <span class="stack-pill">声稿工坊（AI 配音·换声·字幕自动化）</span>
-          <span class="stack-pill">HyperFrames 程序化动效包装</span>
-          <span class="stack-pill">Prompt / Skill 工作流工程化</span>
+    <section class="section shell" id="screening" aria-labelledby="screening-title">
+      <header class="section-heading">
+        <div><p class="section-index">05 <span>样片与制作规格</span></p><h2 id="screening-title">放映厅与声稿工坊</h2></div>
+        <p>播放既有样片，查看《墨渊·断魂诏》EP01 的 I2V 参数与剪映轨道交接规范。</p>
+      </header>
+      <div class="reel-grid">
+        <article class="reel"><div class="screen"><video controls playsinline preload="none" poster="assets/videos/poster-01.jpg" aria-label="墨渊·夜巡先导片"><source src="assets/videos/drama-demo-01.mp4" type="video/mp4">浏览器无法播放此视频。</video></div><div class="reel-caption"><span class="mono">00:31.40 / 国风漫剧</span><h3>《墨渊·夜巡》先导片</h3><a href="assets/videos/drama-demo-01.mp4" download>下载视频</a></div></article>
+        <article class="reel"><div class="screen"><video controls playsinline preload="none" poster="assets/videos/poster-loop.jpg" aria-label="第7次循环悬疑短剧"><source src="assets/videos/loop-demo-02.mp4" type="video/mp4">浏览器无法播放此视频。</video></div><div class="reel-caption"><span class="mono">00:18.92 / 悬疑短剧</span><h3>《第7次循环》</h3><a href="assets/videos/loop-demo-02.mp4" download>下载视频</a></div></article>
+        <article class="reel"><div class="screen"><video controls playsinline preload="none" poster="assets/videos/poster-02.jpg" aria-label="错题侦探社换声审片版"><source src="assets/videos/work-02-detective.mp4" type="video/mp4">浏览器无法播放此视频。</video></div><div class="reel-caption"><span class="mono">00:28.54 / 声稿工坊</span><h3>《错题侦探社》换声审片版</h3><a href="assets/videos/work-02-detective.mp4" download>下载视频</a></div></article>
+        <article class="reel"><div class="screen"><video controls playsinline preload="none" poster="assets/videos/poster-03.jpg" aria-label="环形机制动态包装"><source src="assets/videos/work-03-hyperframes.mp4" type="video/mp4">浏览器无法播放此视频。</video></div><div class="reel-caption"><span class="mono">00:06.30 / 动态包装</span><h3>《环形机制》</h3><a href="assets/videos/work-03-hyperframes.mp4" download>下载视频</a></div></article>
+      </div>
+      <div class="delivery-grid">
+        <article class="delivery-panel">
+          <span class="meta-line">EP01 / 生成参数</span>
+          <h3>I2V 真动态镜头</h3>
+          <dl>
+            <div><dt>生成与备用</dt><dd>Seedance 2.5 / 可灵 I2V。以执行时模型界面支持的时长、首尾帧模式为准。</dd></div>
+            <div><dt>导出时间线</dt><dd>1080 × 1920，25 fps。先核对方向与屏幕轴线，预留剪辑余量，再裁至分镜时长。</dd></div>
+            <div><dt>身份与运镜</dt><dd>固定 CH-MY-01 与场景机位。逐镜控制推、拉、跟移和定格，保留源帧与生成记录。</dd></div>
+          </dl>
+        </article>
+        <article class="delivery-panel">
+          <span class="meta-line">EP01 / 后期交接</span>
+          <h3>声稿工坊 → 剪映专业版</h3>
+          <dl>
+            <div><dt>V1 / V2</dt><dd>主画面 / 修复补片、遮罩与合成层。</dd></div>
+            <div><dt>A1 / A2 / A3</dt><dd>对白与旁白 / 环境音与拟音 / 音乐。统一 48 kHz，按人声节拍做闪避与留白。</dd></div>
+            <div><dt>T1 / 母版</dt><dd>字幕单轨，保留 SRT。母版导出 H.264/AAC，逐镜核对口型、字幕安全区与音量。</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section band files-section" id="files" aria-labelledby="files-title">
+      <div class="shell">
+        <header class="section-heading">
+          <div><p class="section-index">06 <span>交接资产</span></p><h2 id="files-title">工程文件</h2></div>
+          <a class="button primary" href="workflows/terre-moyuan-ep01-production.zip" download><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>下载工程包 ZIP</a>
+        </header>
+        <div class="file-list">
+          <div class="file-row"><div><span class="file-format">YAML</span><h3>LibTV 五节点 Skill 模板</h3><small>剧本、资产、分镜映射、生成运镜与合成</small></div><div class="actions compact"><button class="button outline" type="button" data-preview="skill">在线预览</button><a class="button outline" href="workflows/libtv-short-drama-skill.yaml" download>下载 YAML</a></div></div>
+          <div class="file-row"><div><span class="file-format">JSON</span><h3>ComfyUI 角色一致性与局部重绘</h3><small>SDXL / PuLID / Depth / OpenPose</small></div><div class="actions compact"><button class="button outline" type="button" data-preview="comfy">在线预览</button><a class="button outline" href="workflows/comfyui-character-consistency-pulid.json" download>下载 JSON</a></div></div>
+          <div class="file-row"><div><span class="file-format">JSON</span><h3>EP01 结构化分镜</h3><small>12 镜、双语 Prompt、首尾帧与音轨</small></div><div class="actions compact"><button class="button outline" type="button" data-preview="shots">在线预览</button><a class="button outline" href="workflows/moyuan-ep01-storyboard.json" download>下载 JSON</a></div></div>
+          <div class="file-row"><div><span class="file-format">CSV</span><h3>EP01 分镜表</h3><small>可接入电子表格和审片清单</small></div><div class="actions compact"><button class="button outline" type="button" data-preview="csv">在线预览</button><a class="button outline" href="workflows/moyuan-ep01-storyboard.csv" download>下载 CSV</a></div></div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <div class="footer-note">支持全职 / 兼职项目制合作 · 欢迎提供剧本片段安排试片验证</div>
-      <div>© 2026 海先生（Terre）· AI 短剧/漫剧与视频工作流作品集</div>
-    </div>
-  </footer>
+  <footer class="shell footer"><span class="wordmark">Terre</span><p>AI 漫剧制片与节点工作流作品集</p><a href="#top">返回顶部 ↑</a></footer>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-    <div class="lightbox-inner">
-      <img id="lb-img" src="" alt="" />
-      <div class="lightbox-cap" id="lb-cap"></div>
-      <button class="lightbox-close" id="lb-close" type="button">关闭预览</button>
-    </div>
-  </div>
-
-  <script>
-    // Ensure only one video plays at a time on mobile/desktop
-    const videos = Array.from(document.querySelectorAll('video'));
-    videos.forEach((v) => {
-      v.addEventListener('play', () => {
-        videos.forEach((other) => {
-          if (other !== v && !other.paused) other.pause();
-        });
-      });
-    });
-
-    // Category filter tabs
-    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
-    const workCards = Array.from(document.querySelectorAll('.work-card'));
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.filter;
-        filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        workCards.forEach((card) => {
-          const match = target === 'all' || card.dataset.category === target;
-          card.classList.toggle('is-hidden', !match);
-          if (!match) {
-            const v = card.querySelector('video');
-            if (v && !v.paused) v.pause();
-          }
-        });
-      });
-    });
-
-    // Storyboard lightbox
-    const lb = document.getElementById('lightbox');
-    const lbImg = document.getElementById('lb-img');
-    const lbCap = document.getElementById('lb-cap');
-    const lbClose = document.getElementById('lb-close');
-
-    document.querySelectorAll('.shot-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        lbImg.src = card.dataset.src;
-        lbImg.alt = card.dataset.cap;
-        lbCap.textContent = card.dataset.cap;
-        lb.classList.add('open');
-      });
-    });
-
-    const closeLb = () => lb.classList.remove('open');
-    lbClose.addEventListener('click', closeLb);
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLb();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lb.classList.contains('open')) closeLb();
-    });
-  </script>
+  <dialog class="dialog lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-head"><h2 id="lightbox-title">资产全屏预览</h2><button class="button icon-button" type="button" data-close aria-label="关闭资产预览" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></div>
+    <div id="lightbox-stage" class="lightbox-stage" tabindex="0" aria-label="图片查看区"><img id="lightbox-image" alt=""></div>
+    <div class="dialog-foot"><button id="zoom-out" class="button outline" type="button">缩小</button><button id="zoom-reset" class="button outline" type="button">适应窗口</button><button id="zoom-in" class="button outline" type="button">放大</button><output id="zoom-value">100%</output></div>
+  </dialog>
+  <dialog class="dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog-head"><h2 id="preview-title">工程源文件</h2><button class="button icon-button" type="button" data-close aria-label="关闭工程文件预览" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></div>
+    <pre class="dialog-code" tabindex="0" aria-label="工程文件代码"><code id="preview-code"></code></pre>
+    <div class="dialog-foot"><button id="preview-copy" class="button outline" type="button" disabled>复制源文件</button><a id="preview-download" class="button primary" href="workflows/libtv-short-drama-skill.yaml" download>下载源文件</a></div>
+  </dialog>
+  <dialog class="dialog" id="shot-dialog" aria-labelledby="shot-dialog-title">
+    <div class="dialog-head"><h2 id="shot-dialog-title">分镜详情</h2><button class="button icon-button" type="button" data-close aria-label="关闭分镜详情" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></div>
+    <div id="shot-detail" class="shot-detail"></div>
+  </dialog>
+  <dialog class="dialog" id="copy-dialog" aria-labelledby="copy-dialog-title">
+    <div class="dialog-head"><h2 id="copy-dialog-title">手动复制</h2><button class="button icon-button" type="button" data-close aria-label="关闭复制窗口"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></div>
+    <label class="copy-fallback">已选中文本，使用 Ctrl+C 或 ⌘C 复制<textarea id="copy-text" rows="7" readonly></textarea></label>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

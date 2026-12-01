@@ -1,0 +1,203 @@
+name: libtv-short-drama-workflow
+version: 1.0.0
+brand: Terre
+description: >-
+  Terre 的竖屏 AI 短剧制作工作流清单，用于《墨渊·断魂诏》EP01。
+  通过官方 LibTV Skill 提交制作约束与阶段交接数据。
+integration:
+  type: user-installed-skill
+  officialSkillRepository: https://github.com/libtv-labs/libtv-skills
+  note: 用户自行安装官方 LibTV Skill 后，可将本 manifest 作为制作约束与交接输入。
+project:
+  title: 《墨渊·断魂诏》EP01 雨夜诏魂
+  episode: EP01
+  fps: 25
+  aspectRatio: "9:16"
+  targetDurationSeconds: 55
+  characterAnchor: CH-MY-01
+  sceneAnchor: SC-TM-01
+  storyboard: workflows/moyuan-ep01-storyboard.json
+  storyboardCsv: workflows/moyuan-ep01-storyboard.csv
+  comfyWorkflow: workflows/comfyui-character-consistency-pulid.json
+  referenceAssets:
+    - assets/studio/character-turnaround.png
+    - assets/studio/scene-grid-9.png
+    - assets/studio/key-scene-climax.png
+    - assets/studio/inpaint-before.png
+    - assets/studio/inpaint-after.png
+  provenancePolicy: >-
+    assets/videos 下已有视频仅作独立样片展示，不得作为本 EP01 的模型、生成耗时、参数或成片来源证明。
+rightsQa:
+  - 确认剧本、角色、对白、音乐、音效与参考图均为自有、已授权或允许使用的素材。
+  - 不复制第三方在世艺术家的可识别风格，不在提示词中使用未经授权的真人身份。
+  - 记录每个进入成片的素材来源、许可证、生成日期、工具与人工修改范围；无证据项标记待核验。
+  - 发布前复核商用条款、平台内容规则、肖像权、字体与声音授权。
+versionQa:
+  - 锁定脚本、分镜、角色锚点、场景锚点与 ComfyUI 工作流版本；任何修改更新变更记录。
+  - I2V 模型名称与版本仅在真实运行后记录；计划值不能改写为已完成事实。
+  - 剪映工程、母版、字幕与音频 stem 使用同一 episode/version 标识，导出后校验哈希与时长。
+defaults:
+  retry:
+    maxAttempts: 3
+    backoff: manual-review
+    stopConditions:
+      - 同一镜头连续两次出现相同锚点漂移时，停止盲目重试并回查首尾帧与提示词。
+      - 涉及授权、数据缺失或版本不明时暂停该节点，禁止用推测补齐溯源。
+  i2v:
+    plannedModels:
+      - Seedance 2.5
+      - Kling I2V
+    targetResolution: 1080x1920
+    renderFps: 25
+    note: render 参数描述生成目标；editorTrim 只描述剪映时间线裁切，两者不得混写。
+    directorHandoff:
+      referenceOrder: [首帧, 尾帧, CH-MY-01, 场景机位]
+      cameraSource: storyboard.shots[].camera
+      composition: 保持单镜主运动，固定水平轴与视线方向。渲染前在导演台核对镜头起止构图。
+      capabilityFallback: >
+        若模型只支持首帧，将尾帧留作人工验收参照。若最低生成时长高于镜头时长，
+        选择该模型可用的最短时长，并在剪映中裁至目标长度。
+      provenanceFields: [shotId, provider, modelVersion, requestId, inputAssetIds, seed, actualDuration, candidateVersion]
+  editorial:
+    timeline: {resolution: 1080x1920, fps: 25, audioHz: 48000, durationSeconds: 55}
+    tracks:
+      V1: I2V 主画面
+      V2: 修复补片与合成
+      A1: 对白与旁白
+      A2: 环境音与拟音
+      A3: 音乐
+      T1: 字幕与 SRT
+    master: H.264 / AAC
+  consistencyRepair:
+    workflow: workflows/comfyui-character-consistency-pulid.json
+    baseModel: SDXL
+    denoise: 0.32
+    pulidWeight: 0.82
+    controlNet:
+      depth: 0.55
+      openPose: 0.45
+    measuredDuration: null
+    note: 以上为共享修补配方；运行时长尚未测量，不得补写估算值。
+nodes:
+  - id: script
+    stage: 1
+    name: 剧本与节拍锁定
+    dependsOn: []
+    inputs:
+      - 用户确认的 EP01 雨夜破庙故事目标
+      - 四个节拍标签：3秒钩子、冲突升级、情绪转折、反转高潮
+      - 角色锚点 CH-MY-01
+    outputs:
+      - 55 秒竖屏剧本
+      - 12 镜头节拍表
+      - 对白、BGM 与 SFX 需求表
+    validations:
+      - 第一镜 duration 必须为 3 秒。
+      - 12 镜头必须覆盖且只能使用四个约定节拍标签。
+      - 主角设定固定为琥珀眼、黑曜石长袍银云纹、深红马尾缎带、黑铁剑配玉穗。
+      - 故事在 EP01 结尾形成“断魂诏在体内”的反转钩子。
+    fallback:
+      - 若节奏超时，先压缩重复动作与空镜，不删除情绪转折和反转高潮。
+    retry:
+      maxAttempts: 2
+      reviewOwner: 编剧/导演
+
+  - id: asset
+    stage: 2
+    name: 角色与场景资产锚定
+    dependsOn: [script]
+    inputs:
+      - assets/studio/character-turnaround.png
+      - assets/studio/scene-grid-9.png
+      - assets/studio/key-scene-climax.png
+      - assets/studio/inpaint-before.png
+      - assets/studio/inpaint-after.png
+      - workflows/comfyui-character-consistency-pulid.json
+    outputs:
+      - CH-MY-01 角色一致性锚点
+      - SC-TM-01-01 至 SC-TM-01-09 九个场景角度引用
+      - 每镜唯一的 FF-EP01-SHxx-TARGET 与 LF-EP01-SHxx-TARGET 目标资产 ID
+    validations:
+      - 核对角色五项特征在正面、侧面、背面与动作姿态中一致。
+      - scene-grid-9 的 01–09 角度按行优先对应：庙宇屋顶航拍、庙门、湿石阶、暗殿外立面、石/铜雕纹盆特写、月云飞檐剪影、竹林侧路、苔痕碑石、灯笼殿内。
+      - inpaint-before 与 inpaint-after 仅证明修补目标，不冒充实际生产日志。
+      - 所有目标帧明确标记 target；缺失文件不得标记 completed。
+    fallback:
+      - 角色漂移时先回退到 turnaround 参考并降低动作幅度，再使用 PuLID 一致性工作流重做目标帧。
+      - 复杂中文文字改为生成无字底片，后续在剪映合成。
+    retry:
+      maxAttempts: 3
+      reviewOwner: 资产美术
+
+  - id: storyboard
+    stage: 3
+    dependsOn: [script, asset]
+    name: 分镜与数据契约
+    inputs:
+      - workflows/moyuan-ep01-storyboard.json
+      - CH-MY-01
+      - SC-TM-01-01 至 SC-TM-01-09
+    outputs:
+      - workflows/moyuan-ep01-storyboard.csv
+      - 12 镜头首尾帧目标清单
+      - 55 秒剪辑时间线草案
+    validations:
+      - JSON 顶层字段为 title、episode、fps、aspectRatio、shots。
+      - 每镜包含 id、title、duration、beat、size、camera、promptZh、promptEn、anchorId、sceneId、dialogue、bgm、sfx、i2v、qc。
+      - JSON 与 CSV 的镜头顺序、字段值、嵌套字段扁平化结果完全一致。
+      - fps 为 25，aspectRatio 为 9:16，总时长为 55 秒。
+    fallback:
+      - CSV 不一致时以 JSON 为单一事实源重新导出，禁止人工逐格修补造成二次漂移。
+    retry:
+      maxAttempts: 2
+      reviewOwner: 分镜导演
+
+  - id: i2v-director
+    stage: 4
+    name: I2V 生成与导演审片
+    dependsOn: [storyboard]
+    inputs:
+      - 每镜唯一目标首帧与尾帧
+      - 中英双语镜头提示词
+      - Seedance 2.5 与 Kling I2V 计划模型清单
+      - 1080x1920、25fps 目标参数
+    outputs:
+      - 逐镜候选片段及真实运行元数据
+      - 导演选择记录与拒绝原因
+      - 锚点、动作、画面与安全 QC 结果
+    validations:
+      - 对照 CH-MY-01 检查瞳色、服饰、发带、剑与玉穗，不接受多肢、融脸、弯剑或身份漂移。
+      - 对照 sceneId 检查空间方向、雨夜连续性与九角度引用。
+      - 真实记录实际模型版本、生成时间、seed/任务 ID（平台允许时）和输出时长。
+      - i2v.duration 是生成目标；剪映 editorTrim 是后期计划，二者分别验收。
+    fallback:
+      - Seedance 候选动作失真时，以同一目标首尾帧切换 Kling I2V；反向亦然。
+      - 高速动作失败时拆成较短动作单元，优先保留脸、剑与空间连续性。
+      - 达到停止条件后回到 asset 节点修正目标帧，不继续堆叠生成次数。
+    retry:
+      maxAttempts: 3
+      reviewOwner: 导演/生成操作员
+
+  - id: audio-composite
+    stage: 5
+    name: 声音、剪映合成与交付
+    dependsOn: [i2v-director]
+    inputs:
+      - 已选 I2V 镜头及真实元数据
+      - dialogue、BGM stem、SFX stem 清单
+      - 剪映 9:16 时间线
+    outputs:
+      - 1080x1920、25fps、55 秒审片版
+      - 对白、BGM、SFX 分轨与混音母版
+      - 字幕、片尾钩子、版权与版本 QA 记录
+    validations:
+      - 对白可懂度优先，BGM 不遮盖台词，雨声与动作 SFX 的透视连续。
+      - 检查 0:00–0:03 钩子、0:51–0:55 反转与末尾 10 帧黑场。
+      - 导出媒体规格为 1080x1920、25fps；实测总时长与音画同步均通过。
+      - 完成 rightsQa 与 versionQa，未核验项不得标记可发布。
+    fallback:
+      - 自动降噪造成语音失真时回退原始对白，改用手工分段处理。
+      - 平台导出时长偏差时只在剪映时间线修正 editor trim，不伪改 I2V 生成元数据。
+    retry:
+      maxAttempts: 2
+      reviewOwner: 剪辑/声音/制片
