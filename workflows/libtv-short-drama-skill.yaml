@@ -1,8 +1,8 @@
 name: libtv-short-drama-workflow
 version: 1.0.0
-brand: Terre
+brand: ourship
 description: >-
-  Terre 的竖屏 AI 短剧制作工作流清单，用于《墨渊·断魂诏》EP01。
+  ourship 的竖屏 AI 短剧制作工作流清单，用于《墨渊·断魂诏》EP01。
   通过官方 LibTV Skill 提交制作约束与阶段交接数据。
 integration:
   type: user-installed-skill

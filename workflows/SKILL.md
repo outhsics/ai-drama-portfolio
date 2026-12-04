@@ -1,9 +1,9 @@
 ---
 name: libtv-short-drama-workflow
-description: 使用 Terre 的工作流 manifest 制作竖屏 AI 短剧，并在用户已安装官方 LibTV Skill 时提供可追溯的剧本、资产、分镜、I2V 与合成交接。
+description: 使用 ourship 的工作流 manifest 制作竖屏 AI 短剧，并在用户已安装官方 LibTV Skill 时提供可追溯的剧本、资产、分镜、I2V 与合成交接。
 ---
 
-# Terre 竖屏短剧工作流
+# ourship 竖屏短剧工作流
 
 从包含 `workflows/` 与 `assets/` 的工程根目录开始。YAML 定义制作流程、数据契约和阶段依赖。平台执行通过用户安装的官方 [LibTV Skill](https://github.com/libtv-labs/libtv-skills) 发起，实际花费、模型参数与输出以平台回执为准。
 
